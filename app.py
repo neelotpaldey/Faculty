@@ -27,20 +27,20 @@ SUBJECTS = {
             "BCA-S107 - Digital Electronics & Computer Organization",
             "BCA-S108 - Organization Behaviour",
             "BCA-S109 - Financial Accounting & Management",
-            "BCA-S110 - Discrete Mathematics",
+            "BCA-S110 - Discrete Mathematics"
         ],
         "Sem IV": [
             "BCA-S206T - Computer Graphics & Multimedia Application",
             "BCA-S207 - Operating System",
             "BCA-S208 - Software Engineering",
             "BCA-S209 - Optimization Techniques",
-            "BCA-S210 - Mathematics-III",
+            "BCA-S210 - Mathematics-III"
         ],
         "Sem VI": [
             "BCA-S307 - Computer Network Security",
             "BCA-S308 - Information System: Analysis Design & Implementation",
             "BCA-S309 - E-Commerce",
-            "BCA-S310 - Knowledge Management",
+            "BCA-S310 - Knowledge Management"
         ],
     },
     "VBSPU": {
@@ -49,15 +49,14 @@ SUBJECTS = {
             "BMI202 - Discrete Mathematics",
             "BMI203 - Data Structure",
             "BMI204 - Professional Communication",
-            "BMI205 - Information Systems",
-            "BMI251 - Data Structure Lab",
+            "BMI205 - Information Systems"
         ],
         "Sem IV": [
             "BMI401 - Java Programming",
             "BMI402 - DBMS",
             "BMI403 - Operating Systems",
             "BMI404 - Technical Communication",
-            "BMI405 - Indian Tradition, Culture and Society",
+            "BMI405 - Indian Tradition, Culture and Society"
         ],
         "Sem VI": [
             "BCA-601 - Data Communication & Computer Networks",
