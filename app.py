@@ -15,6 +15,7 @@ FACULTY = [
     "Ravi Bhushan Sir",
     "Ashutosh Sir",
     "Abhijit Sir",
+    "Rahul Sir"
 ]
 
 NONE_OPTION = "-- Not choosing --"
