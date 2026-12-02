@@ -62,8 +62,7 @@ SUBJECTS = {
         "Sem VI": [
             "BCA-601 - Data Communication & Computer Networks",
             "BCA-602 - E-Commerce",
-            "BCA-603 - Multimedia System",
-            "BCA-P61 - BCA Project II",
+            "BCA-603 - Multimedia System"
         ],
     },
 }
