@@ -1,14 +1,12 @@
 import streamlit as st
-import pandas as pd
 import gspread
 from google.oauth2.service_account import Credentials
 from datetime import datetime
 
-st.set_page_config(page_title="Subject Allotment - MCMT", layout="wide")
+st.set_page_config(page_title="Subject Choice - MCMT", layout="wide")
 
 SHEET_ID = "14PjhVMpB66bALxv4_CPJoKKnxWl9ImXRpQaeCuBesP4"
 CHOICES_SHEET = "Choices"
-ALLOT_SHEET = "Allotment"
 
 FACULTY = [
     "Neelotpal Sir",
@@ -137,172 +135,41 @@ def save_row(sheet_name, faculty, picks):
 
 
 # ---------------------------------------------------------------- Faculty page
-def faculty_page():
-    st.header("Faculty - Choose Your Subjects")
-    st.write(
-        "Pick at most one subject per semester for each university "
-        "(maximum 6 in total). Press Submit when done. "
-        "You can come back and change your choice before the HOD allots subjects."
-    )
+st.title("Subject Choice - MCMT SM Campus")
+st.write(
+    "Pick at most one subject per semester for each university "
+    "(maximum 6 in total). Press Submit when done. "
+    "You can come back and change your choice later."
+)
 
-    faculty = st.selectbox("Your name", FACULTY)
-    old_choices = load_rows(CHOICES_SHEET).get(faculty, {})
+faculty = st.selectbox("Your name", FACULTY)
+old_choices = load_rows(CHOICES_SHEET).get(faculty, {})
 
-    with st.form("choice_form"):
-        picks = {}
-        columns = st.columns(3)
-        for index, slot in enumerate(SLOTS):
-            options = [NONE_OPTION] + SLOT_SUBJECTS[slot]
-            old_value = old_choices.get(slot, "")
-            if old_value in options:
-                default_index = options.index(old_value)
-            else:
-                default_index = 0
-            column = columns[index % 3]
-            picks[slot] = column.selectbox(slot, options, index=default_index)
-
-        submitted = st.form_submit_button("Submit", type="primary")
-
-    if submitted:
-        to_save = {}
-        for slot in SLOTS:
-            if picks[slot] == NONE_OPTION:
-                to_save[slot] = ""
-            else:
-                to_save[slot] = picks[slot]
-        save_row(CHOICES_SHEET, faculty, to_save)
-        count = len([v for v in to_save.values() if v != ""])
-        st.success("Saved. You have chosen " + str(count) + " subject(s).")
-
-    if old_choices.get("Updated At", "") != "":
-        st.caption("Last submitted: " + old_choices["Updated At"])
-
-
-# ---------------------------------------------------------------- HOD page
-def hod_page():
-    st.header("HOD Panel")
-
-    password = st.sidebar.text_input("HOD password", type="password")
-    if password != st.secrets["hod_password"]:
-        st.info("Enter the HOD password in the sidebar.")
-        return
-
-    choices = load_rows(CHOICES_SHEET)
-    allotted = load_rows(ALLOT_SHEET)
-
-    tab_choices, tab_subject, tab_allot = st.tabs(
-        ["Faculty choices", "Subject-wise view", "Allot subjects"]
-    )
-
-    # ---- Tab 1: what each faculty chose
-    with tab_choices:
-        rows = []
-        for name in FACULTY:
-            row = {"Faculty": name}
-            saved = choices.get(name)
-            for slot in SLOTS:
-                if saved is None:
-                    row[slot] = ""
-                else:
-                    row[slot] = saved[slot]
-            if saved is None:
-                row["Status"] = "Pending"
-            else:
-                row["Status"] = "Submitted"
-            rows.append(row)
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-
-        pending = [r["Faculty"] for r in rows if r["Status"] == "Pending"]
-        if len(pending) > 0:
-            st.warning("Not submitted yet: " + ", ".join(pending))
+with st.form("choice_form"):
+    picks = {}
+    columns = st.columns(3)
+    for index, slot in enumerate(SLOTS):
+        options = [NONE_OPTION] + SLOT_SUBJECTS[slot]
+        old_value = old_choices.get(slot, "")
+        if old_value in options:
+            default_index = options.index(old_value)
         else:
-            st.success("All faculty have submitted.")
+            default_index = 0
+        column = columns[index % 3]
+        picks[slot] = column.selectbox(slot, options, index=default_index)
 
-    # ---- Tab 2: who wants which subject (shows clashes)
-    with tab_subject:
-        for slot in SLOTS:
-            st.subheader(slot)
-            rows = []
-            for subject in SLOT_SUBJECTS[slot]:
-                wanted_by = []
-                for name in FACULTY:
-                    if name in choices and choices[name][slot] == subject:
-                        wanted_by.append(name)
-                if len(wanted_by) > 1:
-                    note = "Clash"
-                elif len(wanted_by) == 0:
-                    note = "Nobody"
-                else:
-                    note = "OK"
-                rows.append(
-                    {
-                        "Subject": subject,
-                        "Chosen by": ", ".join(wanted_by),
-                        "Count": len(wanted_by),
-                        "Note": note,
-                    }
-                )
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    submitted = st.form_submit_button("Submit", type="primary")
 
-    # ---- Tab 3: final allotment
-    with tab_allot:
-        st.write(
-            "The table starts with faculty choices. Change any cell to allot "
-            "a different subject, then press Save Allotment."
-        )
+if submitted:
+    to_save = {}
+    for slot in SLOTS:
+        if picks[slot] == NONE_OPTION:
+            to_save[slot] = ""
+        else:
+            to_save[slot] = picks[slot]
+    save_row(CHOICES_SHEET, faculty, to_save)
+    count = len([v for v in to_save.values() if v != ""])
+    st.success("Saved. You have chosen " + str(count) + " subject(s).")
 
-        rows = []
-        for name in FACULTY:
-            row = {"Faculty": name}
-            for slot in SLOTS:
-                if name in allotted:
-                    row[slot] = allotted[name][slot]
-                elif name in choices:
-                    row[slot] = choices[name][slot]
-                else:
-                    row[slot] = ""
-            rows.append(row)
-        table = pd.DataFrame(rows)
-
-        config = {}
-        for slot in SLOTS:
-            config[slot] = st.column_config.SelectboxColumn(
-                slot, options=[""] + SLOT_SUBJECTS[slot]
-            )
-
-        edited = st.data_editor(
-            table,
-            column_config=config,
-            disabled=["Faculty"],
-            hide_index=True,
-            use_container_width=True,
-            key="allot_editor",
-        )
-
-        problems = []
-        for slot in SLOTS:
-            filled = edited[edited[slot] != ""][slot]
-            repeated = filled[filled.duplicated()].unique()
-            for subject in repeated:
-                problems.append(subject + " is given to more than one faculty")
-        for message in problems:
-            st.warning(message)
-
-        if st.button("Save Allotment", type="primary"):
-            for index in range(len(edited)):
-                name = edited.iloc[index]["Faculty"]
-                picks = {}
-                for slot in SLOTS:
-                    picks[slot] = edited.iloc[index][slot]
-                save_row(ALLOT_SHEET, name, picks)
-            st.success("Allotment saved to the Allotment sheet.")
-
-
-# ---------------------------------------------------------------- Main
-st.title("Subject Allotment - MCMT SM Campus")
-page = st.sidebar.radio("Go to", ["Faculty", "HOD"])
-
-if page == "Faculty":
-    faculty_page()
-else:
-    hod_page()
+if old_choices.get("Updated At", "") != "":
+    st.caption("Last submitted: " + old_choices["Updated At"])
