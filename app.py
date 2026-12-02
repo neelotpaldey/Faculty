@@ -27,7 +27,7 @@ SUBJECTS = {
             "BCA-S107 - Digital Electronics & Computer Organization",
             "BCA-S108 - Organization Behaviour",
             "BCA-S109 - Financial Accounting & Management",
-            "BCA-S110 - Mathematics II",
+            "BCA-S110 - Discrete Mathematics",
         ],
         "Sem IV": [
             "BCA-S206T - Computer Graphics & Multimedia Application",
