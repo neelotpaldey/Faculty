@@ -114,9 +114,9 @@ def save_choices(faculty, picks, color):
     body = json.dumps({"headers": HEADERS, "row": row, "color": color})
     try:
         response = requests.post(SCRIPT_URL, data=body, timeout=30)
-        return response.text.strip() == "ok"
+        return response.text.strip()
     except Exception:
-        return False
+        return ""
 
 
 st.title("Subject Choice - MCMT SM Campus")
@@ -159,9 +159,11 @@ if submitted:
         else:
             to_save[slot] = picks[slot]
 
-    if save_choices(faculty, to_save, color):
+    reply = save_choices(faculty, to_save, color)
+    if reply.startswith("ok"):
         count = len([v for v in to_save.values() if v != ""])
         st.success("Saved. You have chosen " + str(count) + " subject(s).")
+        st.caption("Script reply: " + reply)
     else:
         st.error("Could not save. Please try again or tell the HOD.")
 
